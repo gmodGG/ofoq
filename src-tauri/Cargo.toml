@@ -1,0 +1,19 @@
+[package]
+name = "ofoq-browser"
+version = "0.1.0"
+description = "Ofoq desktop browser"
+edition = "2021"
+rust-version = "1.77.2"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# feature "unstable" enables multiple webviews per window (one real page per tab)
+tauri = { version = "2", features = ["unstable"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 2
+debug = false

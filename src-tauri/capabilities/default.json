@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main-ui",
+  "description": "Browser chrome (the main window only). Web pages run in child webviews that get no IPC access.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
