@@ -1,10 +1,9 @@
-//! Pure URL and identifier rules shared by the native side.
-//! Kept free of Tauri types so they can be unit-tested directly.
+//! Pure URL and identifier rules, kept free of Tauri types so they can be unit-tested.
 
 use tauri::Url;
 
 /// Tab ids come from the UI (letters, digits, `-`, `_`). They become webview labels,
-/// so anything else is rejected before it can reach the window system.
+/// so anything else is rejected before it reaches the window system.
 pub fn valid_tab_id(id: &str) -> bool {
     !id.is_empty()
         && id.len() <= 64
@@ -23,6 +22,17 @@ pub fn external_url(input: &str) -> Result<Url, String> {
     }
 }
 
+/// Plain http is upgraded to https, so pages load over an encrypted connection when possible.
+pub fn upgrade_https(mut url: Url) -> Url {
+    if url.scheme() == "http" {
+        let _ = url.set_scheme("https");
+        if url.port() == Some(80) {
+            let _ = url.set_port(None);
+        }
+    }
+    url
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -38,11 +48,19 @@ mod tests {
 
     #[test]
     fn only_web_schemes_are_allowed() {
-        assert!(external_url("https://news.ofoq.press/article/1").is_ok());
+        assert!(external_url("https://example.com/article/1").is_ok());
         assert!(external_url("  http://example.com  ").is_ok());
         assert!(external_url("javascript:alert(1)").is_err());
         assert!(external_url("file:///etc/passwd").is_err());
         assert!(external_url("data:text/html,hi").is_err());
         assert!(external_url("not a url").is_err());
+    }
+
+    #[test]
+    fn http_is_upgraded_to_https() {
+        let up = upgrade_https(external_url("http://example.com/a?b=1").unwrap());
+        assert_eq!(up.as_str(), "https://example.com/a?b=1");
+        let keep = upgrade_https(external_url("https://example.com/").unwrap());
+        assert_eq!(keep.as_str(), "https://example.com/");
     }
 }
